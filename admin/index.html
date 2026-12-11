@@ -974,12 +974,12 @@ function renderDash() {
     ${CATS.map((c, idx) => {
       const k = catCounts[idx];
       const pct = k / catMax * 100, thr = 3 / catMax * 100;
-      const low = k < 3;
+      const low = k <= 3;                         // 기준선(3개)에 닿거나 못 미치면 보강 필요(노란 막대)
       return `<div class="catbar" onclick='goFaq(${JSON.stringify({ category: c })})'>
         <span>${esc(c)}</span>
-        <div class="bar"><i style="width:${pct}%;background:${low ? C_COND : C_CONF}"></i><div class="thr" style="left:${thr}%"></div></div>
-        <b>${k}</b></div>`; }).join("")}
-    <div class="muted" style="margin-top:8px">빨간 세로선은 3개 기준선입니다. 노란 막대(3개 미만)는 답변 보강이 필요합니다. 분류를 누르면 목록으로 이동합니다.</div></div>`;
+        <div class="bar"><i style="width:${k ? pct + "%" : "6px"};background:${low ? C_COND : C_CONF}"></i><div class="thr" style="left:${thr}%"></div></div>
+        <b style="color:${low ? "var(--warn)" : "inherit"}">${k}</b></div>`; }).join("")}
+    <div class="muted" style="margin-top:8px">빨간 세로선은 3개 기준선입니다. 기준선 이하(3개 이하, 0개 포함)는 노란 막대로 표시하며 답변 보강이 필요합니다. 분류를 누르면 목록으로 이동합니다.</div></div>`;
   $("#dash").innerHTML = `${kpis}<div class="dash2">${statusCard}${centerCard}</div>${catCard}
     <div class="muted">현재 DB: ${esc(dbLabel)}</div>`;
 }
