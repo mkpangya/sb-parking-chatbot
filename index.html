@@ -268,7 +268,15 @@
   function norm(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
 
   // 질문과 각 FAQ의 관련도 점수를 계산한다 (3점 미만은 제외)
+  // 질문 표현 정리: "성북구청"은 "구청"으로, "근처·주변·인근"은 위치 질문("위치")으로 바꾼다
+  function normalizeQuery(query) {
+    return String(query || "")
+      .replace(/성북\s*구청/g, "구청")
+      .replace(/(근처|주변|인근|가까운)/g, " 위치 ");
+  }
+
   function scoreFaqs(query) {
+    query = normalizeQuery(query);
     var q = norm(query);
     var scores = {};
 
@@ -531,7 +539,7 @@
     var multi = groups[0].intent !== null;
     addMessage("bot", function (msg) {
       if (!anyHit) {
-        msg.textContent = "해당 내용은 자료에서 명확히 확인되지 않아 정확한 안내가 어렵습니다.";
+        msg.textContent = "해당 내용은 자료에서 명확히 확인되지 않아 정확한 안내가 어렵습니다. 예: \"구청부설주차장 위치 알려주세요\", \"장애인 할인 얼마예요\"처럼 주차장 이름이나 요금·할인 등 구체적인 낱말을 넣어 질문해 주세요.";
         contactBox(msg);
         return;
       }
