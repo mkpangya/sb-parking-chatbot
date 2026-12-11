@@ -267,20 +267,103 @@ function sysNavModel(all) {
   return l1.filter(b => all || b.active).map(b => ({ ...b, groups: l2.filter(g => g.parent === b.code && (all || g.active)).map(g => ({
     ...g, items: ms.filter(m => m.l2 === g.code && (all || m.active)) })) }));
 }
+const SYS_NAV_ICON = { L1_DASH: "chart", L1_ANS: "chat", L1_BASE: "clipboard", L1_SYS: "gear" };
+const SYS_NAV_KEY = "vh.nav.open";   // 펼침 상태(이 브라우저에만 저장, 개인정보 없음) — VULN-HUB nav.js 와 같은 키
 function sysRenderNav() {
-  const nav = $("nav.side"); if (!nav || !db) return;
-  let h = "";
+  const nav = $("nav.vh-side"); if (!nav || !db) return;
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(SYS_NAV_KEY) || "null"); } catch (e) { /* 무시 */ }
+  let h = "", n = 0;
   sysNavModel().forEach(b => {
     let gh = "";
     b.groups.forEach(g => {
       const its = g.items.filter(m => sysCan(m.code));
       if (!its.length) return;
-      gh += `<div class="ng2">${esc(g.name)}</div>` + its.map(m => `<button data-v="${sysViewOfMenu(m.code)}" onclick="show('${sysViewOfMenu(m.code)}')">${esc(m.name)}${sysMenuPii(m.code) ? '<span class="pii-dot" title="개인정보 처리 화면" aria-label="개인정보 처리 화면"></span>' : ""}</button>`).join("");
+      gh += `<li class="vh-side__label" aria-hidden="true">${esc(g.name)}</li>` + its.map(m => `<li><a href="#" class="vh-ni" data-v="${sysViewOfMenu(m.code)}" onclick="show('${sysViewOfMenu(m.code)}');return false">${esc(m.name)}${sysMenuPii(m.code) ? '<span class="vh-pii" title="개인정보 처리 화면"><span class="ui-sr">(개인정보 처리 화면)</span></span>' : ""}</a></li>`).join("");
     });
-    if (gh) h += `<div class="ng">${esc(b.name)}</div>` + gh;
+    if (!gh) return;
+    n++;
+    const key = b.code, open = saved ? saved.indexOf(key) >= 0 : true;
+    h += `<li><button type="button" class="ui-sidenav__btn" data-key="${esc(key)}" aria-expanded="${open}" aria-controls="nav-${esc(key)}" onclick="sysNavToggle(this)">
+      <svg class="ui-ico" aria-hidden="true"><use href="#i-${SYS_NAV_ICON[key] || "clipboard"}"/></svg><span>${esc(b.name)}</span><svg class="ui-ico ui-chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <ul class="ui-sidenav__sub" id="nav-${esc(key)}"${open ? "" : " hidden"}>${gh}</ul></li>`;
   });
-  nav.innerHTML = h || '<div class="muted" style="padding:10px">볼 수 있는 메뉴가 없습니다. 권한을 신청하세요.</div>';
+  nav.innerHTML = `<button type="button" class="vh-home" onclick="show('dash')"><svg class="ui-ico" aria-hidden="true"><use href="#i-home"/></svg>처음 화면</button>`
+    + (n ? `<button type="button" class="vh-side__all" id="navall" onclick="sysNavAll()">모두 펼치기</button>` : "")
+    + `<ul class="ui-sidenav__group">${h || '<li><p class="vh-side__empty">부여된 메뉴가 없습니다. 권한을 신청하세요.</p></li>'}</ul>`
+    + `<p class="vh-side__foot"><span class="vh-pii" aria-hidden="true"></span> 개인정보 처리 화면</p>`;
+  sysNavLabel(); if (typeof cur !== "undefined" && cur) sysNavMark(cur);
 }
+const sysNavBtns = () => [...$$(".vh-side .ui-sidenav__btn")];
+function sysNavSet(b, open) { b.setAttribute("aria-expanded", String(open)); const s = document.getElementById(b.getAttribute("aria-controls")); if (s) s.hidden = !open; }
+function sysNavSave() {
+  try { localStorage.setItem(SYS_NAV_KEY, JSON.stringify(sysNavBtns().filter(b => b.getAttribute("aria-expanded") === "true").map(b => b.dataset.key))); } catch (e) { /* 무시 */ }
+  sysNavLabel();
+}
+function sysNavToggle(b) { sysNavSet(b, b.getAttribute("aria-expanded") !== "true"); sysNavSave(); }
+const sysNavAllOpen = () => sysNavBtns().every(b => b.getAttribute("aria-expanded") === "true");
+function sysNavLabel() { const a = $("#navall"); if (a) a.textContent = sysNavAllOpen() ? "모두 접기" : "모두 펼치기"; }
+function sysNavAll() {
+  const open = !sysNavAllOpen();
+  sysNavBtns().forEach(b => { const s = document.getElementById(b.getAttribute("aria-controls")); sysNavSet(b, open || !!(s && s.querySelector("[aria-current=page]"))); });   // 접을 때도 현재 화면 가지는 열어 둠
+  sysNavSave();
+}
+function sysNavMark(v) {
+  $$(".vh-side [data-v]").forEach(a => { if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const a = $(`.vh-side a[data-v="${v}"]`), s = a && a.closest(".ui-sidenav__sub");
+  if (s && s.hidden) { const b = $(`[aria-controls="${s.id}"]`); if (b) sysNavSet(b, true); }
+}
+
+/* NAV-07 메뉴 찾기(Ctrl+K): 권한 있는 메뉴(좌측 메뉴에 그려진 것)만 대상 */
+(function () {
+  let sel = 0, shown = [];
+  const items = () => [...$$(".vh-side a.vh-ni")].map(a => {
+    const sub = a.closest(".ui-sidenav__sub"), btn = sub && $(`[aria-controls="${sub.id}"] span`);
+    let lab = a.parentElement.previousElementSibling;
+    while (lab && !lab.classList.contains("vh-side__label")) lab = lab.previousElementSibling;
+    return { name: a.childNodes[0].textContent.trim(), v: a.dataset.v, path: (btn ? btn.textContent : "") + (lab ? " › " + lab.textContent : "") };
+  });
+  function go(it) { $("#cmdk").close(); show(it.v); }
+  function render() {
+    const q = $("#cmdk-q"), list = $("#cmdk-list"), t = q.value.trim();
+    shown = items().filter(it => !t || (it.name + it.path).indexOf(t) >= 0).slice(0, 30);
+    if (sel >= shown.length) sel = 0;
+    list.innerHTML = "";
+    if (!shown.length) { list.innerHTML = '<li class="vh-cmdk-empty">찾는 화면이 없습니다.</li>'; return; }
+    shown.forEach((it, i) => {
+      const li = document.createElement("li");
+      li.className = "ui-cmdk__item"; li.setAttribute("role", "option"); li.id = "cmdk-o" + i; li.setAttribute("aria-selected", String(i === sel));
+      const b = document.createElement("span"); b.textContent = it.name;
+      const s = document.createElement("small"); s.textContent = it.path;
+      li.appendChild(b); li.appendChild(s); li.addEventListener("click", () => go(it)); list.appendChild(li);
+    });
+    q.setAttribute("aria-activedescendant", "cmdk-o" + sel);
+  }
+  function open() { const d = $("#cmdk"); if (!d || typeof d.showModal !== "function" || !me || d.open) return; $("#cmdk-q").value = ""; sel = 0; render(); d.showModal(); $("#cmdk-q").focus(); }
+  function ready(f) { if (document.readyState !== "loading") f(); else document.addEventListener("DOMContentLoaded", f); }
+  ready(() => {
+    const d = $("#cmdk"), q = $("#cmdk-q"), trig = $("#cmdk-open");
+    if (trig) trig.addEventListener("click", open);
+    document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); open(); } });
+    if (q) {
+      q.addEventListener("input", () => { sel = 0; render(); });
+      q.addEventListener("keydown", e => {
+        if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); render(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(sel - 1, 0); render(); }
+        else if (e.key === "Enter" && shown[sel]) { e.preventDefault(); go(shown[sel]); }
+        else if (e.key === "Escape") { e.preventDefault(); d.close(); if (trig) trig.focus(); }
+      });
+    }
+    if (d) d.addEventListener("click", e => { if (e.target === d) d.close(); });
+    /* 화면 밝기 바꾸기 (VULN-HUB 와 같은 키 vh.theme) */
+    const tt = $("#theme-toggle");
+    const tl = () => { if (tt) tt.setAttribute("aria-label", document.documentElement.getAttribute("data-theme") === "dark" ? "밝은 화면으로 바꾸기" : "어두운 화면으로 바꾸기"); };
+    if (tt) { tl(); tt.addEventListener("click", () => {
+      const dark = document.documentElement.getAttribute("data-theme") !== "dark";
+      if (dark) document.documentElement.setAttribute("data-theme", "dark"); else document.documentElement.removeAttribute("data-theme");
+      try { localStorage.setItem("vh.theme", dark ? "dark" : "light"); } catch (e) { /* 무시 */ }
+      tl(); }); }
+  });
+})();
 
 /* ───── 제목 영역 ───── */
 const SYS_PAGE_BTNS = {
@@ -300,7 +383,7 @@ function pageHead(v) {
   const m = sysMenuRow(code) || { name: sysMenuDef(code)[1], l2: sysMenuDef(code)[4] };
   const g = rows("SELECT * FROM sys_code WHERE grp='NAV_L2' AND code=?", [m.l2])[0];
   const b = g ? rows("SELECT * FROM sys_code WHERE grp='NAV_L1' AND code=?", [g.parent])[0] : null;
-  $("#pcrumb").innerHTML = [b && b.name, g && g.name].filter(Boolean).map(esc).join(" › ") + " › <b>" + esc(m.name) + "</b>";
+  $("#pcrumb").innerHTML = `<li><a href="#" onclick="show('dash');return false">홈</a></li>` + [b && b.name, g && g.name].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("") + `<li aria-current="page">${esc(m.name)}</li>`;
   $("#ptitle").textContent = m.name;
   $("#pdesc").textContent = sysMenuDef(code)[6];
   $("#pbtns").innerHTML = (SYS_PAGE_BTNS[v] || []).filter(([, t]) => t === "NEWFAQ" ? sysCan("M02_01", "create") : sysCan(t)).map(([k, t]) => {

@@ -5,272 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>AI 쳇봇 관리자 (시험용)</title>
-<style>
-/* 디자인 기준: 개발가이드라인 v1.0 제5장 (KRDS 참고) — 값은 여기 한곳에서만 정합니다 */
-:root{
-  --primary:#1F56D6;--primary-dk:#1844AB;--primary-lt:#EEF4FF;
-  --teal:#0E7C86;--teal-dk:#0B6770;--teal-lt:#E6F4F5;
-  --ink:#191F28;--sub:#4E5968;--mut:#5F6B78;
-  --ok:#0F7B3C;--okbg:#E7F5EC;--warn:#A15C00;--warnbg:#FFF4E0;--err:#C8261C;--errbg:#FDECEA;
-  --bg:#F3F5F8;--line:#E5E8EC;--kvbg:#F1F4F9;--thbg:#3A4A63;
-  --r-in:8px;--r-tb:10px;--r-card:14px;--h:38px;--h-sm:32px;
-  --pri:var(--primary)
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:Pretendard,"Malgun Gothic","맑은 고딕",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
-a{color:var(--primary)}
-:focus-visible{outline:3px solid #FFC400;outline-offset:2px}
-.skip{position:absolute;left:-9999px;top:0;background:#FFC400;color:#191F28;padding:8px 14px;z-index:100;font-weight:700}
-.skip:focus{left:8px;top:8px}
-.hide{display:none!important}
-
-/* 상단 머리글 (캐릭터 유지) */
-header.top{background:#16326E;color:#fff;padding:10px 20px;position:sticky;top:0;z-index:20}
-.hwrap{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.logo-tile{background:#fff;border-radius:12px;padding:4px 8px;box-shadow:0 2px 8px rgba(0,0,0,.18);flex:none;display:flex;align-items:center}
-.logo-tile img{height:46px;width:auto;display:block}
-.brand-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.brand-name{font-size:18px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.brand-sub{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill{font-size:12px;font-weight:700;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);padding:1px 8px;border-radius:999px}
-.hright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.badge{background:rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;font-size:13px}
-.hbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:var(--r-in);height:34px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
-.hbtn:hover{background:rgba(255,255,255,.24)}
-.hbtn svg{flex:none}
-
-/* 본문 틀: 왼쪽 메뉴 + 오른쪽 화면 */
-.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 66px)}
-nav.side{background:#fff;border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:66px;align-self:start;height:calc(100vh - 66px);overflow:auto}
-nav.side .ng{font-size:13px;font-weight:700;color:var(--mut);padding:14px 10px 6px;letter-spacing:.2px}
-nav.side .ng:first-child{padding-top:2px}
-nav.side button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:var(--r-in);padding:9px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;border-left:3px solid transparent}
-nav.side button:hover{background:var(--primary-lt);color:var(--primary-dk)}
-nav.side button.on{background:var(--primary-lt);color:var(--primary-dk);border-left-color:var(--primary);font-weight:800}
-nav.side .ico{width:18px;text-align:center;flex:none;opacity:.85}
-main{padding:20px 28px 40px;max-width:1280px;width:100%}
-
-/* 제목 영역 */
-.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
-.crumb{font-size:13px;color:var(--mut);margin-bottom:4px}
-.crumb b{color:var(--sub)}
-.phead h1{font-size:24px;margin:0;letter-spacing:-.3px}
-.phead p{margin:4px 0 0;color:var(--sub);font-size:14px}
-.pbtns{display:flex;gap:8px;flex-wrap:wrap}
-
-/* 카드·구역 */
-.card{scroll-margin-top:80px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px;margin-bottom:16px}
-.card h2{font-size:18px;margin:0 0 10px;padding:7px 12px;background:var(--primary-lt);border-left:4px solid var(--primary);border-radius:4px}
-.card h2.plain{background:none;border:0;padding:0}
-.info{background:var(--primary-lt);border:1px solid #D6E3FF;color:#24324A;border-radius:var(--r-in);padding:10px 12px 10px 36px;margin:8px 0;font-size:14px;position:relative}
-.info::before{content:"ⓘ";position:absolute;left:12px;top:9px;color:var(--primary);font-weight:700}
-.cond{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:14px 18px;margin-bottom:16px}
-.cond .ct{font-size:14px;font-weight:800;margin-bottom:6px}
-.cond .row{margin:4px 0}
-.fl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--sub)}
-.fl::before{content:"";width:3px;height:14px;background:var(--primary);border-radius:2px}
-
-/* 대시보드 */
-.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:16px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:14px 16px;cursor:pointer;border-top:4px solid var(--c,var(--primary));text-align:left;font:inherit;color:inherit}
-.kpi:hover{box-shadow:0 4px 14px rgba(25,31,40,.08)}
-.kpi b{display:block;font-size:28px;margin-top:4px}
-.kpi span{color:var(--sub);font-size:13px}
-.kpi em{display:block;font-style:normal;color:var(--teal);font-size:13px;margin-top:4px;font-weight:600}
-.dash2{display:grid;gap:16px;grid-template-columns:1fr 1.4fr}
-.legend{list-style:none;padding:0;margin:10px 0 0}
-.legend li{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
-.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
-.legend a,.linkrow{cursor:pointer;color:var(--teal);text-decoration:underline}
-.brow{margin:10px 0;cursor:pointer}
-.brow .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
-.brow:hover .lab b{color:var(--primary)}
-.bar{background:#EEF2F7;border-radius:6px;height:14px;overflow:hidden;position:relative}
-.bar i{display:block;height:100%}
-.catbar{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;margin:7px 0;font-size:14px;cursor:pointer}
-.catbar:hover span{color:var(--primary)}
-.thr{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--err)}
-
-/* 목록(표) */
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-tb);margin:8px 0}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
-.scroll table{border:0}
-th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-th{background:var(--thbg);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
-tbody tr:nth-child(even){background:#F8FAFC}
-tbody tr:last-child td{border-bottom:0}
-td input,td select{font-size:14px;height:var(--h-sm);padding:4px 8px}
-tr.click{cursor:pointer}
-tr.click:hover{background:var(--primary-lt)}
-
-/* 입력 */
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-input,select,textarea{font:inherit;font-size:15px;padding:7px 10px;border:1px solid #C9D0D9;border-radius:var(--r-in);background:#fff;color:var(--ink)}
-input,select{height:var(--h)}
-input[type=checkbox]{height:auto}
-input[type=file]{height:auto;border:0;padding:4px 0}
-textarea{width:100%;min-height:70px}
-input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:0;box-shadow:0 0 0 3px rgba(31,86,214,.15)}
-.w{width:100%}
-label{display:block;font-size:14px;font-weight:700;color:var(--sub);margin:12px 0 4px}
-.kvbox{background:var(--kvbg);border-radius:var(--r-tb);padding:2px 14px 12px;margin:8px 0}
-
-/* 버튼 (5-4) */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:var(--h);background:#fff;border:1px solid #C9D0D9;border-radius:var(--r-in);padding:0 14px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;text-decoration:none}
-.btn:hover{background:#F5F7FA}
-.btn.p{background:var(--primary-dk);border-color:var(--primary-dk);color:#fff}
-.btn.p:hover{background:var(--primary)}
-.btn.d{background:var(--err);border-color:var(--err);color:#fff}
-.btn.d:hover{background:#A91F17}
-.btn.go{background:var(--teal-lt);border-color:#B5DDE0;color:var(--teal-dk)}
-.btn.go::after{content:"›";font-size:17px;margin-left:2px}
-.btn.back{background:#fff;border-color:#B5DDE0;color:var(--teal-dk)}
-.btn.back::before{content:"←";margin-right:2px}
-.btn.add{background:var(--teal);border-color:var(--teal);color:#fff}
-.btn.add:hover{background:var(--teal-dk)}
-td .btn{height:var(--h-sm);padding:0 10px;font-size:13px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-
-/* 상태 표시 */
-.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;background:var(--primary-lt);color:var(--primary-dk);white-space:nowrap}
-.tag.n{background:#EEF0F3;color:var(--sub)}
-.tag.w{background:var(--warnbg);color:var(--warn)}
-.tag.r{background:var(--errbg);color:var(--err)}
-.msg{padding:10px 12px;border-radius:var(--r-in);margin:8px 0;font-size:14px;white-space:pre-line;border:1px solid transparent}
-.msg.err{background:var(--errbg);color:var(--err);border-color:#F6C9C4}
-.msg.warn{background:var(--warnbg);color:var(--warn);border-color:#F3D7A6}
-.msg.ok{background:var(--okbg);color:var(--ok);border-color:#BFE3CC}
-.muted{color:var(--mut);font-size:13px}
-
-/* 로그인·비밀번호 변경 (캐릭터 유지) */
-.login{max-width:480px;margin:50px auto}
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#16326E 0%,#16326E 38%,var(--bg) 38%)}
-.login-card{width:100%;max-width:410px;padding:0;overflow:hidden;margin:0;box-shadow:0 10px 30px rgba(25,31,40,.15)}
-.login-head{background:#fff;text-align:center;padding:22px 20px 14px}
-.login-head img{width:170px;height:auto;display:block;margin:0 auto 6px}
-.login-head h2{font-size:20px;margin:0;background:none;border:0;padding:0}
-.login-head p{margin:4px 0 0;color:var(--mut);font-size:14px}
-.login-body{padding:6px 22px 22px}
-.login-body label{margin-top:12px}
-.wide{width:100%;margin-top:14px;height:46px;font-size:16px;font-weight:700}
-.center-note{text-align:center;margin-top:12px}
-.small{font-size:13px;margin-top:12px}
-.msg.rule{background:#F3F4F6;color:#374151;font-size:13px;white-space:normal;line-height:1.5}
-.msg.rule li{margin:3px 0}
-.msg.rule ul{margin:6px 0 0 16px;padding:0}
-.chk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer}
-.chk input{width:16px;height:16px;margin:0}
-.chk .muted{font-size:12px;flex-basis:100%;padding-left:22px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-.steps li{margin-bottom:6px}
-
-/* 정확도 관리 탭 */
-.tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin:4px 0 16px;flex-wrap:wrap}
-.tabs button{border:0;background:none;padding:10px 16px;font:inherit;font-size:15px;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
-.tabs button:hover{color:var(--primary-dk)}
-.tabs button.on{color:var(--primary-dk);border-bottom-color:var(--primary)}
-
-/* 공통 메뉴(시스템 관리) */
-nav.side .ng2{font-size:12px;font-weight:700;color:#8B95A1;padding:6px 12px 2px}
-.pii-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E08A00;margin-left:6px;vertical-align:middle}
-.nowrap{white-space:nowrap}
-table.matrix td.cell{cursor:pointer;white-space:nowrap;font-size:13px}
-table.matrix td.cell:hover{background:var(--primary-lt)}
-table.matrix td.sel{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-lt)}
-.dgrid{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:16px;align-items:start}
-.navprev,.navprev ul{list-style:none;margin:0;padding-left:14px}
-.navprev{padding-left:0}.navprev li{margin:3px 0;font-size:14px}.navprev .off{opacity:.45;text-decoration:line-through}
-.fab{position:fixed;right:22px;bottom:22px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:999px;height:44px;padding:0 18px;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(14,124,134,.35);cursor:pointer}
-.fab:hover{background:var(--teal-dk)}
-.modal{position:fixed;inset:0;background:rgba(25,31,40,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
-.modal .card{width:100%;max-width:520px;margin:0}
-@media (max-width:1200px){.dash2{grid-template-columns:1fr}.dgrid{grid-template-columns:1fr}}
-@media (max-width:900px){
-  .shell{grid-template-columns:1fr}
-  nav.side{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:1px solid var(--line);padding:8px}
-  nav.side .ng{display:none}
-  nav.side button{width:auto;border-left:0;border-bottom:3px solid transparent;border-radius:6px}
-  nav.side button.on{border-bottom-color:var(--primary)}
-  header.top{position:static}
-  main{padding:14px}
-  .two{grid-template-columns:1fr}
-}
-</style>
+<!-- 업무시스템 UI/UX 가이드 v2.1 공통 파일(취약점점검솔루션과 같은 파일, 고치지 않음) + 이 화면 적용층 -->
+<link rel="stylesheet" href="../ui-guide/tokens.css">
+<link rel="stylesheet" href="../ui-guide/bundle.css">
+<link rel="stylesheet" href="admin.css">
+<script>try{if(localStorage.getItem("vh.theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 </head>
-<body>
+<body class="vh">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+ <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8.5 12h7M8.5 16h5"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3.1.1 5.5 2.2 5.5 5.3"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></symbol>
+ <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
 
 <!-- 1. 로그인 -->
-<div id="login" class="login-wrap">
-  <div class="card login-card">
-    <div class="login-head">
-      <img src="../images/mascot-full.jpg" alt="성북구도시관리공단 주차 안내 AI 쳇봇 마스코트">
-      <h2>주차 안내 AI 쳇봇 관리자</h2>
-      <p>성북구도시관리공단 주차사업팀</p>
-    </div>
-    <div class="login-body">
-      <label>아이디</label>
-      <input id="lid" class="w" autocomplete="username" placeholder="아이디 입력">
-      <label>비밀번호</label>
-      <input id="lpw" type="password" class="w" autocomplete="current-password" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')login()">
-      <label class="chk"><input type="checkbox" id="remember"> 아이디 저장 <span class="muted">(정상 로그인 후 아이디만 이 브라우저에 저장, 비밀번호는 저장하지 않음)</span></label>
-      <div id="lmsg"></div>
-      <button class="btn p wide" onclick="login()">로그인</button>
-      <div class="muted center-note">최초 비밀번호를 사용 중이라면 처음 로그인할 때 새 비밀번호를 정해야 합니다.</div>
-      <div class="msg warn small">시험용 화면입니다. 실제 접근 통제가 아니므로 운영 전에 서버 로그인 또는 GitHub 저장소 권한으로 바꿔야 합니다.</div>
-    </div>
+<div id="login" class="login-page"><div class="login-wrap">
+  <div class="login-brand">
+    <div class="login-mascot"><img src="../images/mascot-full.jpg" alt="성북구도시관리공단 주차 안내 AI 쳇봇 마스코트"></div>
+    <h2>주차 안내 AI 쳇봇<br>관리자</h2>
+    <p>성북구도시관리공단 주차사업팀</p>
+    <small>시험용 화면입니다. 실제 접근 통제가 아니므로 운영 전에 서버 로그인으로 바꿔야 합니다.</small>
   </div>
-</div>
+  <div class="login-card">
+    <h2>로그인</h2>
+    <p class="muted" style="margin:0 0 8px">직원 계정으로 로그인하세요.</p>
+    <label for="lid">아이디</label>
+    <input id="lid" class="w" autocomplete="username" placeholder="아이디 입력">
+    <label for="lpw">비밀번호</label>
+    <input id="lpw" type="password" class="w" autocomplete="current-password" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')login()">
+    <label class="chk"><input type="checkbox" id="remember"> 아이디 저장 <span class="muted">(정상 로그인 후 아이디만 이 브라우저에 저장, 비밀번호는 저장하지 않음)</span></label>
+    <div id="lmsg"></div>
+    <button class="btn p wide" onclick="login()">로그인</button>
+    <div class="muted center-note">최초 비밀번호를 사용 중이라면 처음 로그인할 때 새 비밀번호를 정해야 합니다.</div>
+  </div>
+</div></div>
 
 <!-- 2. 비밀번호 변경 (최초 로그인 · 임의 변경) : 로그인과 같은 디자인 -->
-<div id="pwchg" class="login-wrap hide">
-  <div class="card login-card">
-    <div class="login-head">
-      <img src="../images/mascot-full.jpg" alt="성북구도시관리공단 주차 안내 AI 쳇봇 마스코트">
-      <h2 id="pw_title">비밀번호 변경</h2>
-      <p>성북구도시관리공단 주차사업팀</p>
-    </div>
-    <div class="login-body">
-      <div id="pw_intro" class="msg warn"></div>
-      <label>현재 비밀번호</label>
-      <input id="pw_cur" type="password" class="w" autocomplete="current-password">
-      <label>새 비밀번호</label>
-      <input id="pw_new" type="password" class="w" autocomplete="new-password">
-      <label>새 비밀번호 확인</label>
-      <input id="pw_new2" type="password" class="w" autocomplete="new-password">
-      <div class="msg rule" id="pw_rule"></div>
-      <div id="pw_msg"></div>
-      <button class="btn p wide" onclick="changePw()">비밀번호 변경</button>
-      <button class="btn wide" onclick="cancelPw()" id="pw_cancel" style="margin-top:8px">취소</button>
-    </div>
+<div id="pwchg" class="login-page hide"><div class="login-wrap">
+  <div class="login-brand">
+    <div class="login-mascot"><img src="../images/mascot-full.jpg" alt="성북구도시관리공단 주차 안내 AI 쳇봇 마스코트"></div>
+    <h2>주차 안내 AI 쳇봇<br>관리자</h2>
+    <p>성북구도시관리공단 주차사업팀</p>
+    <small>시험용 화면입니다. 실제 접근 통제가 아니므로 운영 전에 서버 로그인으로 바꿔야 합니다.</small>
   </div>
-</div>
+  <div class="login-card">
+    <h2 id="pw_title">비밀번호 변경</h2>
+    <div id="pw_intro" class="msg warn"></div>
+    <label for="pw_cur">현재 비밀번호</label>
+    <input id="pw_cur" type="password" class="w" autocomplete="current-password">
+    <label for="pw_new">새 비밀번호</label>
+    <input id="pw_new" type="password" class="w" autocomplete="new-password">
+    <label for="pw_new2">새 비밀번호 확인</label>
+    <input id="pw_new2" type="password" class="w" autocomplete="new-password">
+    <div class="msg rule" id="pw_rule"></div>
+    <div id="pw_msg"></div>
+    <button class="btn p wide" onclick="changePw()">비밀번호 변경</button>
+    <button class="btn wide" onclick="cancelPw()" id="pw_cancel" style="margin-top:8px">취소</button>
+  </div>
+</div></div>
 
 <!-- 3. 관리자 본 화면 -->
 <div id="app" class="hide">
 <a class="skip" href="#main">본문 바로가기</a>
-<header class="top">
-  <div class="hwrap">
-    <div class="brand">
-      <div class="logo-tile"><img src="../images/mascot-full.jpg" alt="주차 안내 AI 쳇봇 마스코트"></div>
-      <div class="brand-text">
-        <div class="brand-name">주차 안내 AI 쳇봇 <span class="pill">시험용</span></div>
-        <div class="brand-sub">관리자 화면 · 성북구도시관리공단 주차사업팀</div>
-      </div>
+<header class="ui-topnav vh-top">
+  <a class="ui-topnav__logo vh-logo" href="#" onclick="show('dash');return false">
+    <span class="vh-mascot" aria-hidden="true"><img src="../images/mascot-full.jpg" alt=""></span>
+    <span class="vh-logo__txt"><b>주차 안내 AI 쳇봇<span class="vh-tagtest">시험용</span></b><small>성북구도시관리공단 · 관리자 화면</small></span>
+  </a>
+  <button type="button" class="ui-cmdk-trigger" id="cmdk-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K">
+    <svg class="ui-ico" aria-hidden="true"><use href="#i-search"/></svg><span>메뉴 찾기</span><kbd class="ui-kbd">Ctrl K</kbd>
+  </button>
+  <div class="ui-topnav__util">
+    <a class="ui-btn ui-btn--ghost ui-btn--icon" href="../index.html" aria-label="챗봇 화면" title="챗봇 화면"><svg class="ui-ico" aria-hidden="true"><use href="#i-home"/></svg></a>
+    <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" id="theme-toggle" aria-label="어두운 화면으로 바꾸기" title="화면 밝기 바꾸기">
+      <svg class="ui-ico vh-ico-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="ui-ico vh-ico-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+    </button>
+    <div class="vh-user" id="who">
+      <span class="ui-avatar" aria-hidden="true" id="who_av"></span>
+      <span class="vh-user__info"><b id="who_name"></b><small id="who_role"></small></span>
     </div>
-    <div class="hright">
-      <span class="badge" id="who"></span>
-      <a class="hbtn" href="../index.html"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>챗봇 화면</a>
-      <button class="hbtn" onclick="showPwChange(false)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l3 3"/></svg>내 비밀번호 변경</button>
-      <button class="hbtn" onclick="logout()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>나가기</button>
-    </div>
+    <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" onclick="showPwChange(false)" aria-label="비밀번호 변경" title="비밀번호 변경"><svg class="ui-ico" aria-hidden="true"><use href="#i-key"/></svg></button>
+    <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" onclick="logout()" aria-label="로그아웃" title="로그아웃"><svg class="ui-ico" aria-hidden="true"><use href="#i-logout"/></svg></button>
   </div>
 </header>
-<div class="shell">
-<nav class="side" aria-label="관리자 메뉴"></nav>
+<div class="vh-layout">
+<nav class="ui-sidenav vh-side" aria-label="업무 메뉴"></nav>
 
-<main id="main" tabindex="-1">
-  <div class="phead"><div><div class="crumb" id="pcrumb"></div><h1 id="ptitle"></h1><p id="pdesc"></p></div><div class="pbtns" id="pbtns"></div></div>
+<main id="main" class="vh-main" tabindex="-1">
+  <nav aria-label="현재 위치" class="vh-crumb"><ol class="ui-crumb" id="pcrumb"></ol></nav>
+  <div class="page-head"><div class="ph-title"><h1 id="ptitle"></h1><p class="lead" id="pdesc"></p></div><div class="ph-actions" id="pbtns"></div></div>
   <!-- 대시보드 -->
   <section id="v-dash"><div id="dash"></div></section>
 
@@ -525,7 +361,18 @@ table.matrix td.sel{outline:2px solid var(--primary);outline-offset:-2px;backgro
   <section id="v-feedback" class="hide"><div id="feedback_box"></div></section>
 </main>
 </div>
-<button class="fab" onclick="sysFbOpen()" aria-label="의견 보내기">의견 보내기</button>
+<div class="ui-qdock vh-qdock" role="toolbar" aria-label="빠른 작업">
+  <button type="button" class="ui-qdock__btn" onclick="sysFbOpen()" aria-haspopup="dialog" aria-label="의견 보내기" title="의견 보내기"><svg class="ui-ico" aria-hidden="true"><use href="#i-chat"/></svg></button><span class="ui-qdock__sep" aria-hidden="true"></span>
+  <a class="ui-qdock__btn" href="#main" aria-label="맨 위로" title="맨 위로"><svg class="ui-ico" aria-hidden="true"><use href="#i-up"/></svg></a>
+</div>
+<dialog class="vh-cmdk-dlg" id="cmdk" aria-label="메뉴 찾기">
+  <div class="ui-cmdk">
+    <div class="ui-cmdk__input"><svg class="ui-ico" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="cmdk-q" placeholder="화면 이름으로 찾기 (예: FAQ, 권한)" aria-label="화면 이름으로 찾기" autocomplete="off" role="combobox" aria-controls="cmdk-list" aria-expanded="true"><kbd class="ui-kbd">Esc</kbd></div>
+    <div class="ui-cmdk__group"><h5>메뉴 이동</h5><ul id="cmdk-list" role="listbox" class="vh-cmdk-list"></ul></div>
+    <div class="ui-cmdk__foot"><span>↑↓ 이동</span><span>Enter 열기</span><span>Esc 닫기</span><span>권한 있는 메뉴만 표시</span></div>
+  </div>
+</dialog>
 <div id="fb_modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="fb_h">
   <div class="card"><h2 id="fb_h">의견 보내기</h2>
     <div class="info">화면: <b id="fb_where"></b> · 작성자와 시각은 자동으로 기록됩니다. 전화번호·주민등록번호·차량번호·이메일 같은 개인정보는 적지 마세요.</div>
@@ -538,6 +385,7 @@ table.matrix td.sel{outline:2px solid var(--primary);outline-offset:-2px;backgro
 
 <script src="../vendor/sql-wasm.js"></script>
 <script src="../js/matcher.js"></script>
+<script src="../ui-guide/ui-guide.js"></script>
 <script src="sys-common.js"></script>
 <script>
 "use strict";
@@ -840,7 +688,10 @@ async function login() {
 function enterApp() {
   showOnly("app");
   const rn = sysMyRoles().map(r => SYS_ROLE[r] ? SYS_ROLE[r].name : r);
-  $("#who").textContent = (rn.join("·") || "역할 없음") + (me.center ? " · " + me.center : "") + " (" + me.loginId + ")";
+  $("#who_av").textContent = (me.loginId || "?").slice(0, 1).toUpperCase();
+  $("#who_name").textContent = me.loginId + (me.center ? " · " + me.center : "");
+  $("#who_role").textContent = rn.join(" · ") || "역할 없음";
+  $("#who").title = (rn.join(", ") || "역할 없음");
   sysRenderNav();
   show(sysCan("M01_01") ? "dash" : (sysFirstView() || "dash"));
 }
@@ -891,10 +742,10 @@ function show(v) {
   if (!me) return;
   if (!sysCan(sysMenuOfView(v))) v = sysFirstView();
   if (!v) { $$("main > section").forEach(x => x.classList.add("hide")); $("#ptitle").textContent = "볼 수 있는 화면이 없습니다";
-    $("#pdesc").textContent = "역할이 없거나 기한이 지났습니다. 업무관리자에게 권한 부여를 요청하세요."; $("#pcrumb").textContent = ""; $("#pbtns").innerHTML = ""; return; }
+    $("#pdesc").textContent = "역할이 없거나 기한이 지났습니다. 업무관리자에게 권한 부여를 요청하세요."; $("#pcrumb").innerHTML = ""; $("#pbtns").innerHTML = ""; return; }
   cur = v;
   $$("main > section").forEach(x => x.classList.toggle("hide", x.id !== "v-" + v));
-  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  sysNavMark(v);
   pageHead(v);
   if (!db) { $("#dash").innerHTML = '<div class="msg warn">DB가 아직 없습니다. 로그인 화면에서 DB를 불러오세요.</div>'; return; }
   if (v === "dash") renderDash();
@@ -914,12 +765,12 @@ function donut(parts) {
   const R = 40, C = 2 * Math.PI * R; let off = 0;
   const segs = total ? parts.filter(p => p.v > 0).map(p => {
     const len = p.v / total * C;
-    const s = `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${p.color}" stroke-width="18" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${p.label} ${p.v}개</title></circle>`;
+    const s = `<circle r="${R}" cx="60" cy="60" fill="none" style="stroke:${p.color}" stroke-width="18" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${p.label} ${p.v}개</title></circle>`;
     off += len; return s;
-  }).join("") : `<circle r="${R}" cx="60" cy="60" fill="none" stroke="#E5E7EB" stroke-width="18"/>`;
+  }).join("") : `<circle r="${R}" cx="60" cy="60" fill="none" style="stroke:var(--surface-2)" stroke-width="18"/>`;
   return `<svg viewBox="0 0 120 120" width="150" height="150">${segs}
-    <text x="60" y="58" text-anchor="middle" font-size="20" font-weight="700" fill="#111827">${total}</text>
-    <text x="60" y="76" text-anchor="middle" font-size="10" fill="#6B7280">전체 FAQ</text></svg>`;
+    <text x="60" y="58" text-anchor="middle" font-size="20" font-weight="700" style="fill:var(--ink)">${total}</text>
+    <text x="60" y="76" text-anchor="middle" font-size="10" style="fill:var(--ink-muted)">전체 FAQ</text></svg>`;
 }
 function goFaq(o) {
   show("faq");
@@ -937,16 +788,19 @@ function renderDash() {
   const total = scope.length, pub = scope.filter(f => f.publish_yn === "Y").length, hid = total - pub;
   const n = st => scope.filter(f => f.status === st).length;
   const cf = n("확정"), cond = n("조건부"), ask = n("문의"), need = cond + ask;
-  const C_CONF = "#1E9E5A", C_COND = "#E08A00", C_ASK = "#D93A2F";  // 정상·주의·오류 (가이드 5-2 상태색 계열)
-  const kpi = (label, v, color, o, hint) => `<button class="kpi" style="--c:${color}" onclick='goFaq(${JSON.stringify(o)})'>
-      <span>${label}</span><b>${v}</b><em>${hint || "목록 보기 →"}</em></button>`;
-  const kpis = `<div class="kpis">
-    ${kpi("전체 FAQ", total, "#1F56D6", {})}
-    ${kpi("게시 중 (챗봇 공개)", pub, C_CONF, { pub: "Y" })}
-    ${kpi("비공개", hid, "#8B95A1", { pub: "N" })}
-    ${kpi("확인 필요 (조건부+문의)", need, C_ASK, { status: "__need" }, need ? "확인하러 가기 →" : "없음")}
-    ${kpi("조건부", cond, C_COND, { status: "조건부" })}
-    ${kpi("문의", ask, C_ASK, { status: "문의" })}
+  const C_CONF = "var(--chart-3)", C_COND = "var(--chart-2)", C_ASK = "var(--chart-5)";  // 확정·조건부·문의 (가이드 v2.1 차트 토큰)
+  // CHT-01 지표 카드: 첫 카드만 히어로(화면당 1개)
+  const kpi = (label, v, ico, bg, o, hint, hero) => `<button class="ui-kpi2${hero ? " ui-kpi2--hero" : ""}" onclick='goFaq(${JSON.stringify(o)})'>
+      <span class="ui-kpi2__top"><span class="ui-ichip ${hero ? "vh-chip-glass" : bg}"><svg class="ui-ico" aria-hidden="true"><use href="#i-${ico}"/></svg></span>${label}</span>
+      <span class="ui-kpi2__row"><span class="ui-kpi2__val">${v}<small>개</small></span></span>
+      <span class="vh-kpi-sub">${hint || "목록 보기 ›"}</span></button>`;
+  const kpis = `<div class="vh-kpis">
+    ${kpi("전체 FAQ", total, "chat", "vh-bg1", {}, `게시 ${pub} · 비공개 ${hid}`, true)}
+    ${kpi("게시 중 (챗봇 공개)", pub, "check", "vh-bg3", { pub: "Y" })}
+    ${kpi("비공개", hid, "x", "vh-bg8", { pub: "N" })}
+    ${kpi("확인 필요 (조건부+문의)", need, "alert", "vh-bg5", { status: "__need" }, need ? "확인하러 가기 ›" : "없음")}
+    ${kpi("조건부", cond, "clipboard", "vh-bg2", { status: "조건부" })}
+    ${kpi("문의", ask, "users", "vh-bg5", { status: "문의" })}
   </div>`;
   const legend = [["확정", cf, C_CONF], ["조건부", cond, C_COND], ["문의", ask, C_ASK]];
   const statusCard = `<div class="card"><h2>상태별 비율</h2>
@@ -963,9 +817,9 @@ function renderDash() {
       const xs = all.filter(f => f.center === c), p = xs.filter(f => f.publish_yn === "Y").length;
       const nd = xs.filter(f => f.status !== "확정").length;
       return `<div class="brow" onclick='goFaq(${JSON.stringify({ center: c })})'>
-        <div class="lab"><b>${esc(c)}</b><span>${xs.length}개 · 게시 ${p} · <span style="color:${nd ? "#B45309" : "#6B7280"}">확인 필요 ${nd}</span></span></div>
-        <div class="bar"><i style="width:${xs.length / cMax * 100}%;background:#BFDBFE"></i></div>
-        <div class="bar" style="margin-top:4px"><i style="width:${p / cMax * 100}%;background:#1F56D6"></i></div>
+        <div class="lab"><b>${esc(c)}</b><span>${xs.length}개 · 게시 ${p} · <span class="${nd ? "t-warn" : "muted"}">확인 필요 ${nd}</span></span></div>
+        <div class="bar"><i class="c-soft" style="width:${xs.length / cMax * 100}%"></i></div>
+        <div class="bar" style="margin-top:4px"><i class="c-all" style="width:${p / cMax * 100}%"></i></div>
       </div>`; }).join("")}
     <div class="muted" style="margin-top:6px">연한 막대 = 전체, 진한 막대 = 게시(챗봇 공개). 센터를 누르면 목록으로 이동합니다.</div></div>`;
   const catCounts = CATS.map(c => scope.filter(f => f.category === c && f.publish_yn === "Y").length);
@@ -978,7 +832,7 @@ function renderDash() {
       return `<div class="catbar" onclick='goFaq(${JSON.stringify({ category: c })})'>
         <span>${esc(c)}</span>
         <div class="bar"><i style="width:${k ? pct + "%" : "6px"};background:${low ? C_COND : C_CONF}"></i><div class="thr" style="left:${thr}%"></div></div>
-        <b style="color:${low ? "var(--warn)" : "inherit"}">${k}</b></div>`; }).join("")}
+        <b class="${low ? "t-warn" : ""}">${k}</b></div>`; }).join("")}
     <div class="muted" style="margin-top:8px">빨간 세로선은 3개 기준선입니다. 기준선 이하(3개 이하, 0개 포함)는 노란 막대로 표시하며 답변 보강이 필요합니다. 분류를 누르면 목록으로 이동합니다.</div></div>`;
   $("#dash").innerHTML = `${kpis}<div class="dash2">${statusCard}${centerCard}</div>${catCard}
     <div class="muted">현재 DB: ${esc(dbLabel)}</div>`;

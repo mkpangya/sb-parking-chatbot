@@ -1,0 +1,203 @@
+/* 주차 안내 AI 쳇봇 관리자 적용층 — 업무시스템 UI/UX 가이드 v2.1(../ui-guide/tokens.css + bundle.css) 위에 이 화면 고유 배치만 더한다.
+   취약점점검솔루션(VULN-HUB) static/css/app.css 의 틀(LAY-01: NAV-01 상단 + NAV-02 좌측 + NAV-04 경로 + NAV-07 메뉴 찾기 + NAV-08 퀵 액션 독)을 같은 클래스 이름으로 그대로 쓴다.
+   규칙: 색·그림자·모서리는 var(--토큰)만 사용(색 코드 직접 입력 금지). 공통 파일(ui-guide/*)은 고치지 않는다. 캐릭터(마스코트) 이미지는 그대로 둔다. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body.vh{margin:0;font-size:15px;line-height:1.6}
+a{color:var(--primary);text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--surface);padding:8px 12px;border-radius:var(--radius-md);z-index:100}
+.skip:focus{left:8px}
+.hide{display:none!important}
+
+/* ── LAY-01 틀: NAV-01 상단 + NAV-02 좌측 + 본문 (VULN-HUB app.css 와 동일) ── */
+.vh-top{position:sticky;top:0;z-index:30;gap:var(--space-4);padding:0 var(--space-5)}
+.vh-logo{color:var(--ink);text-decoration:none;min-width:212px}
+.vh-logo__txt{display:flex;flex-direction:column;line-height:1.25}.vh-logo__txt b{font-size:16px}.vh-logo__txt small{font-size:12px;color:var(--ink-muted);font-weight:500}
+.vh-top .ui-cmdk-trigger{margin-right:auto}
+.vh-top .ui-topnav__util{margin-left:auto}
+.vh-user{display:flex;align-items:center;gap:var(--space-2);padding:3px 12px 3px 3px;border-radius:var(--radius-pill);background:var(--surface-2)}
+.vh-user .ui-avatar{width:30px;height:30px;background:var(--primary-soft);color:var(--primary)}
+.vh-user__info{display:flex;flex-direction:column;line-height:1.25}.vh-user__info b{font-size:13px;color:var(--ink)}.vh-user__info small{font-size:12px;color:var(--ink-muted)}
+.vh-ico-sun{display:none}
+[data-theme="dark"] .vh-ico-sun{display:block}[data-theme="dark"] .vh-ico-moon{display:none}
+.vh-layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.vh-side{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;width:auto}
+.vh-home{display:flex;align-items:center;gap:var(--space-2);width:100%;padding:9px var(--space-3);border:0;border-radius:var(--radius-md);background:none;color:var(--nav-ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.vh-home:hover{background:var(--surface-glass);color:var(--on-primary)}
+.vh-home[aria-current="page"]{background:var(--nav-active);color:var(--on-primary)}
+.vh-side__all{display:block;width:calc(100% - 8px);margin:6px 4px 8px;padding:5px 10px;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:transparent;color:var(--nav-ink);font:inherit;font-size:12px;cursor:pointer}
+.vh-side__all:hover{border-color:var(--nav-ink)}
+.vh-side .ui-sidenav__btn{font-weight:700;font:inherit;font-weight:700}
+.vh-side__label{margin:8px 0 2px;padding:0 var(--space-3);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--ink-disabled)}
+.vh-side .ui-sidenav__sub{padding-left:14px}
+.vh-ni{display:flex;align-items:center;gap:6px}
+.vh-side__empty{margin:12px;font-size:13px;color:var(--nav-ink)}
+.vh-side__foot{margin:14px 12px 0;font-size:12px;color:var(--nav-ink);display:flex;align-items:center;gap:6px}
+.vh-pii{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--chart-2);margin-left:4px;flex:none}
+.vh-main{padding:var(--space-5) var(--space-8) 96px;max-width:1520px;width:100%;display:flex;flex-direction:column;min-width:0}
+.vh-main>*{min-width:0}
+.vh-crumb{margin:0 0 var(--space-2)}
+.vh-qdock{position:fixed;right:24px;bottom:24px;z-index:40;box-shadow:var(--shadow-elev-2)}
+dialog.vh-cmdk-dlg{border:0;padding:0;background:transparent;width:min(640px,94vw);margin-top:12vh;overflow:visible}
+dialog.vh-cmdk-dlg::backdrop{background:rgba(15,23,42,.45)}
+.vh-cmdk-dlg .ui-cmdk{width:100%;box-shadow:var(--shadow-elev-3)}
+.vh-cmdk-list{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}
+.vh-cmdk-empty{padding:12px 8px;color:var(--ink-muted);font-size:14px}
+
+/* 쳇봇 고유: 로고 자리에 캐릭터 */
+.vh-mascot{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--line);overflow:hidden;flex:none}
+.vh-mascot img{width:38px;height:38px;object-fit:contain;display:block}
+.vh-tagtest{display:inline-block;margin-left:6px;padding:0 8px;border-radius:var(--radius-pill);background:var(--warning-soft);color:var(--warning);font-size:11px;font-weight:700;vertical-align:2px}
+
+/* ── 글자·제목 영역 (app.css 와 동일) ── */
+h1{font-size:22px;line-height:30px;margin:0 0 6px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:18px;line-height:26px}
+.muted{color:var(--ink-subtle);font-size:13px}
+.nowrap{white-space:nowrap}
+.page-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 20px;margin:0 0 var(--space-4);padding:0 0 var(--space-4);border-bottom:1px solid var(--line)}
+.ph-title{min-width:0;flex:1 1 420px}
+.page-head h1{margin:0}
+.page-head .lead{margin:6px 0 0;color:var(--ink-muted);font-size:14px;max-width:900px}
+.ph-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);justify-content:flex-end;align-items:center}
+
+/* ── 카드(구획): .card = VULN-HUB 의 .ui-card.card ── */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:var(--space-4);box-shadow:var(--shadow-elev-1);scroll-margin-top:80px}
+.card>h2:first-child,.card>h3:first-child{margin:-18px -20px 16px;padding:12px 20px;background:var(--surface-2);border-bottom:1px solid var(--line);
+ border-radius:var(--radius-lg) var(--radius-lg) 0 0;font-size:16px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card>h2:first-child::before,.card>h3:first-child::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--primary)}
+.card h2{font-size:16px}
+.card h2.plain{background:none;border:0;padding:0;margin:0 0 8px}
+.card h2.plain::before{display:none}
+/* ⓘ 안내 상자 (app.css div.notice) */
+.info{position:relative;padding:var(--space-3) var(--space-4) var(--space-3) 40px;background:var(--primary-soft);border-radius:var(--radius-md);color:var(--ink);font-size:14px;margin:0 0 var(--space-3)}
+.info::before{content:"i";position:absolute;left:13px;top:13px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-size:11.5px;font-weight:700}
+/* FRM-01 조회조건 패널 (app.css .searchbar) */
+.cond{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px 18px 16px;margin:0 0 var(--space-4);box-shadow:var(--shadow-elev-1)}
+.cond .ct{margin:-2px 0 8px;padding:0 0 10px;border-bottom:1px dashed var(--line);font-size:13px;font-weight:700;color:var(--ink)}
+.cond .row{margin:4px 0}
+.fl{display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:var(--ink)}
+
+/* ── LST-01 표: .scroll = .ui-table-wrap, table = .ui-table ── */
+.scroll{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:auto;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);color:var(--ink)}
+th,td{padding:9px var(--space-3);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface-2);color:var(--ink);font-weight:600;white-space:nowrap}
+td{font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--primary-soft)}
+tbody tr:last-child td{border-bottom:0}
+td input,td select{min-height:32px!important;padding:4px 8px!important;font-size:13px!important}
+tr.click{cursor:pointer}
+table.matrix th,table.matrix td{font-size:13.5px;padding:5px 7px}
+table.matrix td.cell{cursor:pointer;white-space:nowrap;font-size:13px}
+table.matrix td.sel{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft)}
+
+/* ── FRM-01·02·03 입력 (app.css 와 동일) ── */
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+label{display:block;font-size:13px;color:var(--ink);font-weight:600;margin:12px 0 4px}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select,textarea{font:inherit;font-size:14px;color:var(--ink);min-height:36px;padding:6px var(--space-3);
+ border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);transition:border-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out)}
+input[type=file]{font:inherit;font-size:14px;color:var(--ink)}
+textarea{width:100%;min-height:70px;line-height:1.5}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;accent-color:var(--primary);vertical-align:-2px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:var(--border-glow)}
+input:disabled,select:disabled,textarea:disabled{background:var(--surface-2);color:var(--ink-disabled);border-color:var(--line)}
+input::placeholder,textarea::placeholder{color:var(--ink-subtle)}
+.w{width:100%}
+.kvbox{background:var(--surface-2);border-radius:var(--radius-md);padding:2px 14px 12px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.steps li{margin-bottom:6px}
+
+/* ── BTN-01: 기존 .btn 을 가이드 버튼 모양으로 (p=Primary, d=Danger, go=Secondary›, back=돌아가기, add=등록+) ── */
+.btn{height:36px;padding:0 var(--space-4);border-radius:var(--radius-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;transition:background var(--dur-fast),border-color var(--dur-fast),box-shadow var(--dur-fast)}
+.btn:hover{background:var(--surface-2)}
+.btn.p{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.p:hover{background:var(--primary-hover);border-color:var(--primary-hover);box-shadow:0 6px 16px -6px var(--primary)}
+.btn.d{background:var(--danger);border-color:var(--danger);color:var(--on-danger)}
+.btn.d:hover{filter:brightness(.92)}
+.btn.go{background:var(--primary-soft);border-color:var(--primary-soft);color:var(--primary)}
+.btn.go:hover{border-color:var(--primary)}
+.btn.go::after{content:"›";font-size:17px;line-height:1}
+.btn.back{background:transparent;border-color:var(--line-strong);color:var(--ink-muted)}
+.btn.back::before{content:"←"}
+.btn.add{background:var(--primary-soft);border-color:var(--primary);color:var(--primary);font-weight:600}
+.btn.add:hover{background:var(--primary);color:var(--on-primary)}
+td .btn{height:30px;padding:0 10px;font-size:13px}
+.btn:disabled{background:var(--surface-2);border-color:var(--line);color:var(--ink-disabled);cursor:not-allowed;filter:none}
+
+/* ── FB-01 상태 배지·FB-02 알림 ── */
+.tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 10px;border-radius:var(--radius-pill);font-size:12px;font-weight:500;background:var(--primary-soft);color:var(--primary);white-space:nowrap}
+.tag.n{background:var(--surface-2);color:var(--ink-muted)}
+.tag.w{background:var(--warning-soft);color:var(--warning)}
+.tag.r{background:var(--danger-soft);color:var(--danger)}
+.msg{padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);margin:8px 0;font-size:14px;white-space:pre-line;background:var(--primary-soft);color:var(--ink)}
+.msg.err{background:var(--danger-soft);color:var(--danger)}
+.msg.warn{background:var(--warning-soft);color:var(--warning)}
+.msg.ok{background:var(--success-soft);color:var(--success)}
+.msg.rule{background:var(--surface-2);color:var(--ink-muted);font-size:13px;white-space:normal;line-height:1.5}
+.msg.rule li{margin:3px 0}.msg.rule ul{margin:6px 0 0 16px;padding:0}
+
+/* ── NAV-03 탭(정확도 관리) = .ui-tabs 라인형 ── */
+.tabs{display:flex;gap:var(--space-1);border-bottom:1px solid var(--line);margin:4px 0 16px;flex-wrap:wrap}
+.tabs button{background:none;border:0;padding:10px var(--space-4);font:inherit;font-size:14px;font-weight:500;color:var(--ink-muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--primary)}
+.tabs button.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:700}
+
+/* ── 대시보드: CHT-01 지표 카드(ui-kpi2) + 진행 막대 ── */
+.vh-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-bottom:var(--space-4)}
+button.ui-kpi2{font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.ui-kpi2.ui-kpi2--hero{color:var(--on-primary)}
+.vh-kpi-sub{font-size:12px;color:var(--ink-subtle)}
+.ui-kpi2--hero .vh-kpi-sub{color:inherit;opacity:.85}
+.vh-bg1{background:var(--chart-1)}.vh-bg2{background:var(--chart-2)}.vh-bg3{background:var(--chart-3)}.vh-bg5{background:var(--chart-5)}.vh-bg8{background:var(--chart-8)}
+.vh-chip-glass{background:color-mix(in srgb,currentColor 22%,transparent)}
+.dash2{display:grid;gap:var(--space-4);grid-template-columns:1fr 1.4fr}
+.legend{list-style:none;padding:0;margin:10px 0 0}
+.legend li{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend a,.linkrow{cursor:pointer;color:var(--primary);text-decoration:underline}
+.brow{margin:10px 0;cursor:pointer}
+.brow .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.brow:hover .lab b{color:var(--primary)}
+.bar{background:var(--surface-2);border-radius:var(--radius-pill);height:12px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:inherit}
+.catbar{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;margin:7px 0;font-size:14px;cursor:pointer}
+.catbar:hover span{color:var(--primary)}
+.bar .thr{position:absolute;top:0;bottom:0;width:2px;background:var(--danger)}
+.c-ok{background:var(--chart-3)}.c-warn{background:var(--chart-2)}.c-err{background:var(--chart-5)}.c-all{background:var(--chart-1)}.c-soft{background:var(--primary-soft)}.c-mute{background:var(--chart-8)}
+.t-warn{color:var(--warning)}
+.ui-chart-donut text{font-family:var(--font-sans)}
+
+/* ── 공통 메뉴(시스템 관리) 화면 ── */
+.dgrid{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:16px;align-items:start}
+.navprev,.navprev ul{list-style:none;margin:0;padding-left:14px}
+.navprev{padding-left:0}.navprev li{margin:3px 0;font-size:14px}.navprev .off{opacity:.45;text-decoration:line-through}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .card{width:100%;max-width:520px;margin:0;box-shadow:var(--shadow-elev-3)}
+
+/* ── 로그인·비밀번호 변경 (app.css 로그인 틀 + 캐릭터) ── */
+.login-page{min-height:100vh;display:grid;place-items:center;background:var(--bg);padding:20px}
+.login-wrap{display:grid;grid-template-columns:1fr 1fr;width:min(880px,94vw);min-height:480px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-elev-3)}
+.login-brand{background:var(--grad-brand,var(--primary));color:#ffffff;padding:40px 36px;display:flex;flex-direction:column;gap:12px}
+.login-brand .login-mascot{background:var(--surface);border-radius:var(--radius-lg);padding:10px;width:200px;box-shadow:var(--shadow-elev-2)}
+.login-brand .login-mascot img{width:100%;height:auto;display:block}
+.login-brand h2{font-size:26px;line-height:1.35;margin:14px 0 0}.login-brand p{margin:0;opacity:.92}.login-brand small{margin-top:auto;opacity:.85;font-size:12px}
+.login-card{padding:40px 40px 32px}
+.login-card h2{margin:0 0 4px;font-size:20px}
+.login-card .w{width:100%}
+.wide{width:100%;margin-top:14px;height:46px;font-size:16px;font-weight:700}
+.center-note{text-align:center;margin-top:12px}
+.small{font-size:13px;margin-top:12px}
+.chk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer}
+.chk input{margin:0}
+.chk .muted{font-size:12px;flex-basis:100%;padding-left:22px}
+
+/* ── 반응형 (app.css 와 동일 기준) ── */
+@media (max-width:1200px){.dash2,.dgrid{grid-template-columns:1fr}}
+@media (max-width:1100px){.vh-layout{grid-template-columns:220px minmax(0,1fr)}.vh-logo{min-width:0}.vh-user__info{display:none}.vh-main{padding:var(--space-4)}}
+@media (max-width:1023px){.vh-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){.vh-layout{grid-template-columns:1fr}.vh-side{position:static;height:auto}.ui-cmdk-trigger{min-width:0}.ui-cmdk-trigger span,.ui-cmdk-trigger .ui-kbd{display:none}
+ .vh-top{gap:var(--space-2);padding:0 var(--space-3)}.vh-logo{min-width:0;flex:1 1 auto;overflow:hidden}.vh-logo__txt b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vh-user,.vh-tagtest{display:none}.ui-topnav__util{gap:0}
+ .vh-logo__txt small{display:none}.vh-kpis,.two{grid-template-columns:1fr}.login-wrap{grid-template-columns:1fr}.login-brand{display:none}}
+@media print{.vh-side,.vh-top,.vh-qdock,.vh-crumb,dialog{display:none!important}.vh-layout{display:block}.vh-main{padding:0;max-width:none}}

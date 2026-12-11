@@ -1,0 +1,133 @@
+/* 업무시스템 UI/UX 가이드 v2.1 — tokens.json에서 생성한 CSS 변수. 직접 수정하지 말고 tokens.json을 고친 뒤 다시 생성하세요. */
+:root, [data-theme="light"] {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --line: #e2e8f0;
+  --line-strong: #8592a6;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-subtle: #5b6b80;
+  --ink-disabled: #9aa5b6;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eaf1fe;
+  --on-primary: #ffffff;
+  --ai-1: #0e7490;
+  --ai-2: #4f46e5;
+  --ai-soft: #eef0ff;
+  --ai-ink: #4338ca;
+  --success: #047857;
+  --success-soft: #e7f8f0;
+  --warning: #b45309;
+  --warning-soft: #fff6e5;
+  --danger: #c81e1e;
+  --danger-soft: #fdecec;
+  --on-danger: #ffffff;
+  --focus: #2563eb;
+  --nav-bg: #0f172a;
+  --nav-ink: #cbd5e1;
+  --nav-active: #2563eb;
+  --chart-1: #2563eb;
+  --chart-2: #d97706;
+  --chart-3: #0d9488;
+  --chart-4: #6366f1;
+  --chart-5: #e11d48;
+  --chart-6: #b8860b;
+  --chart-7: #0284c7;
+  --chart-8: #64748b;
+  --shadow-1: 0 1px 2px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.10);
+  --shadow-elev-1: 0 1px 2px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.08);
+  --shadow-elev-2: 0 4px 12px rgba(15,23,42,0.08), 0 2px 4px rgba(15,23,42,0.06);
+  --shadow-elev-3: 0 20px 48px rgba(15,23,42,0.18), 0 8px 16px rgba(15,23,42,0.08);
+  --shadow-pop: 0 8px 24px rgba(15,23,42,0.16);
+  --border-glow: 0 0 0 3px rgba(37,99,235,0.22), 0 0 18px rgba(37,99,235,0.28);
+  --glow-ai: 0 0 0 1px rgba(79,70,229,0.25), 0 8px 28px rgba(79,70,229,0.22);
+  --glow-neon: 0 0 12px rgba(13,148,136,0.35);
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #131c2e;
+  --surface-2: #1b2740;
+  --surface-glass: rgba(19, 28, 46, 0.72);
+  --line: #26334d;
+  --line-strong: #5b6b85;
+  --ink: #e7ecf5;
+  --ink-muted: #a3b1c6;
+  --ink-subtle: #8b9ab0;
+  --ink-disabled: #4f5d74;
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
+  --primary-soft: #1c2c4f;
+  --on-primary: #0b1220;
+  --ai-1: #22d3ee;
+  --ai-2: #818cf8;
+  --ai-soft: #1e1b4b;
+  --ai-ink: #a5b4fc;
+  --success: #34d399;
+  --success-soft: #0f2e25;
+  --warning: #fbbf24;
+  --warning-soft: #352a0f;
+  --danger: #f87171;
+  --danger-soft: #3a1717;
+  --on-danger: #1a0b0b;
+  --focus: #93c5fd;
+  --nav-bg: #070b14;
+  --nav-ink: #cbd5e1;
+  --nav-active: #2563eb;
+  --chart-1: #60a5fa;
+  --chart-2: #fbbf24;
+  --chart-3: #2dd4bf;
+  --chart-4: #818cf8;
+  --chart-5: #fb7185;
+  --chart-6: #facc15;
+  --chart-7: #38bdf8;
+  --chart-8: #94a3b8;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-elev-1: 0 1px 2px rgba(0,0,0,0.45);
+  --shadow-elev-2: 0 6px 16px rgba(0,0,0,0.5);
+  --shadow-elev-3: 0 24px 56px rgba(0,0,0,0.65);
+  --shadow-pop: 0 8px 24px rgba(0,0,0,0.55);
+  --border-glow: 0 0 0 3px rgba(96,165,250,0.30), 0 0 22px rgba(96,165,250,0.35);
+  --glow-ai: 0 0 0 1px rgba(129,140,248,0.35), 0 8px 30px rgba(34,211,238,0.22);
+  --glow-neon: 0 0 14px rgba(45,212,191,0.55);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --touch-min: 44px;
+  --touch-lg: 48px;
+  --m-appbar-h: 56px;
+  --m-tabbar-h: 64px;
+  --m-footer-btn-h: 52px;
+  --m-input-font: 16px;
+  --bp-mobile: 767px;
+  --bp-tablet: 1023px;
+  --bp-desktop: 1280px;
+  --dur-fast: 200ms;
+  --dur-draw: 500ms;
+  --dur-count: 600ms;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --font-sans: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-mono: D2Coding, Consolas, ui-monospace, monospace;
+}
+.display { font-family: var(--font-sans); font-size: 28px; line-height: 36px; font-weight: 700; }
+.title-1 { font-family: var(--font-sans); font-size: 22px; line-height: 30px; font-weight: 700; }
+.title-2 { font-family: var(--font-sans); font-size: 18px; line-height: 26px; font-weight: 700; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 400; }
+.body-strong { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 500; }
+.small { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 400; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 0ms; --dur-draw: 0ms; --dur-count: 0ms; } }

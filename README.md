@@ -12,6 +12,8 @@
 | `vendor/` | 브라우저에서 SQLite를 읽기 위한 라이브러리(sql.js) |
 | `js/matcher.js` | 답변 찾기 규칙(챗봇 화면과 관리자 '정확도 관리'가 함께 사용) |
 | `admin/sys-common.js` | 공통 메뉴·권한(메뉴·권한표, 권한 신청·승인, 권한 변경 이력, 계정 정책, 공통코드, 메뉴 구성, 사용자 의견). 다른 내부 업무 프로그램과 같은 구성 |
+| `ui-guide/` | 업무시스템 UI/UX 가이드 v2.1 공통 파일(tokens.css·bundle.css·ui-guide.js). 다른 내부 업무 프로그램과 같은 파일이므로 여기서 고치지 않음 |
+| `admin/admin.css` | 관리자 화면 적용층(상단바·좌측 접이식 메뉴·현재 위치·카드 배치). 색은 공통 토큰만 사용 |
 | `tools/convert_db.py` | 엑셀 검사·변환 도구 |
 | `tools/xlsx_to_sqlite.py` | 엑셀 → 공개용 DB 변환 도구 |
 
