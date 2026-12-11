@@ -86,6 +86,7 @@
     border-top-right-radius: 4px; max-width: 80%;
   }
   .msg .qtitle { font-weight: 700; margin-bottom: 4px; font-size: 14px; letter-spacing: -0.02em; }
+  .msg .intent { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
   .msg .meta { font-size: 11px; color: var(--muted); margin-top: 6px; font-weight: 400; }
   .msg hr { border: none; border-top: 1px solid var(--line); margin: 8px 0; }
 
@@ -266,7 +267,8 @@
 
   function norm(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
 
-  function search(query) {
+  // 질문과 각 FAQ의 관련도 점수를 계산한다 (3점 미만은 제외)
+  function scoreFaqs(query) {
     var q = norm(query);
     var scores = {};
 
@@ -278,6 +280,12 @@
       }
     });
     Object.keys(synHit).forEach(function (id) { scores[id] = 4; });
+    // 구체적인 동의어(3글자 이상, 예: 국가유공자)는 일반어(예: 할인)보다 강하게 반영
+    Object.keys(data.synonyms).forEach(function (kw) {
+      if (norm(kw).length >= 3 && q.indexOf(norm(kw)) !== -1) {
+        data.synonyms[kw].forEach(function (id) { scores[id] = (scores[id] || 0) + 2; });
+      }
+    });
 
     // 2) 토큰: 질문 제목에 있으면 3점, 답변에만 있으면 1점
     var tokens = query.split(/\s+/).map(norm)
@@ -290,11 +298,53 @@
       });
     });
 
-    // 3) 3점 미만은 관련성이 낮다고 보고 답하지 않음
     return data.faqs
       .filter(function (f) { return (scores[f.id] || 0) >= 3; })
-      .sort(function (a, b) { return scores[b.id] - scores[a.id]; })
-      .slice(0, 3);
+      .map(function (f) { return { faq: f, score: scores[f.id] }; })
+      .sort(function (a, b) { return b.score - a.score; });
+  }
+
+  // 한 질문(의도)에 대한 결과: 최상위 1개 + 점수가 최상위의 80% 이상인 것만 추가 (최대 3개)
+  var NEAR_RATIO = 0.8;
+  var MAX_HITS = 3;
+  function search(query) {
+    var ranked = scoreFaqs(query);
+    if (ranked.length === 0) return [];
+    var top = ranked[0].score;
+    return ranked
+      .filter(function (r, i) { return i === 0 || r.score >= top * NEAR_RATIO; })
+      .slice(0, MAX_HITS)
+      .map(function (r) { return r.faq; });
+  }
+
+  // 복합 질문 분해: "이랑", "랑", "및", "그리고", 쉼표 등을 기준으로 의도를 나눈다
+  var SPLIT_RE = /\s*(?:,|，|\/|·|&|이랑|랑|및|그리고|또는|하고)\s*/;
+
+  function splitIntents(query) {
+    var q = String(query || "").trim();
+    var parts = q.split(SPLIT_RE).map(function (p) { return p.trim(); }).filter(function (p) { return p.length > 0; });
+    // 의미 있는 낱말이 두 개 이상 있는 조각만 독립 의도로 인정한다
+    var meaningful = parts.filter(function (p) {
+      return p.split(/\s+/).map(norm).some(function (t) { return t.length >= 2 && STOP.indexOf(t) === -1; });
+    });
+    return meaningful.length >= 2 ? meaningful : [q];
+  }
+
+  // 의도별 검색 결과. 같은 FAQ는 한 번만 보여준다.
+  function retrieve(query) {
+    var parts = splitIntents(query);
+    var seen = {};
+    if (parts.length === 1) {
+      return [{ intent: null, hits: search(parts[0]).filter(function (f) { return !seen[f.id] && (seen[f.id] = true); }) }];
+    }
+    return parts.map(function (p) {
+      var hits = search(p).slice(0, 1).filter(function (f) {
+        if (seen[f.id]) return false;
+        seen[f.id] = true;
+        return true;
+      });
+      return { intent: p, hits: hits };
+    });
   }
 
   function el(tag, text, cls) {
@@ -476,21 +526,35 @@
   }
 
   function botAnswer(query) {
-    var hits = search(query);
+    var groups = retrieve(query);
+    var anyHit = groups.some(function (g) { return g.hits.length > 0; });
+    var multi = groups[0].intent !== null;
     addMessage("bot", function (msg) {
-      if (hits.length === 0) {
+      if (!anyHit) {
         msg.textContent = "해당 내용은 자료에서 명확히 확인되지 않아 정확한 안내가 어렵습니다.";
         contactBox(msg);
         return;
       }
-      hits.forEach(function (f, i) {
-        if (i > 0) { msg.appendChild(el("hr")); }
-        msg.appendChild(el("div", f.question, "qtitle"));
-        msg.appendChild(el("div", f.answer));
-        mapBox(msg, f.places);
-        msg.appendChild(el("div", "근거: " + cleanSource(f.source) + " · 기준: " + f.as_of, "meta"));
-        if (f.status === "문의") { contactBox(msg); }
+      groups.forEach(function (g, gi) {
+        if (multi) {
+          if (gi > 0) { msg.appendChild(el("hr")); }
+          msg.appendChild(el("div", "▸ " + g.intent.replace(/\s*(알려줘|알려주세요|보여줘|보여주세요|알려주실래요)$/, ""), "intent"));
+        }
+        if (g.hits.length === 0) {
+          msg.appendChild(el("div", "이 부분은 자료에서 명확히 확인되지 않았습니다.", "meta"));
+          return;
+        }
+        g.hits.forEach(function (f, i) {
+          if (i > 0) { msg.appendChild(el("hr")); }
+          msg.appendChild(el("div", f.question, "qtitle"));
+          msg.appendChild(el("div", f.answer));
+          mapBox(msg, f.places);
+          msg.appendChild(el("div", "근거: " + cleanSource(f.source) + " · 기준: " + f.as_of, "meta"));
+          if (f.status === "문의") { contactBox(msg); }
+        });
       });
+      // 확인되지 않은 의도가 있으면 문의처를 한 번 더 안내
+      if (groups.some(function (g) { return g.hits.length === 0; })) { contactBox(msg); }
     });
   }
 
